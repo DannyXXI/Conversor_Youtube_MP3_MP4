@@ -6,6 +6,8 @@ DOMINIOS_YOUTUBE = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.yo
 FORMATOS_VALIDOS = {"mp3", "mp4"}      # formatos válidos
 MAX_NOMBRE = 20                        # longitud máxima del nombre del archivo resultante
 CARACTERES_PROHIBIDOS = '\\/:*?"<>|'   # caracteres prohibidos en los nombres de archivo
+CALIDADES_MP4 = (360, 480, 720, 1080, 1440, 2160)  # calidades de vídeo válidas
+CALIDADES_MP3 = (96, 128, 192, 256, 320)           # calidades de audio válidas
 
 
 # función para validar la URL de YouTube
@@ -56,3 +58,23 @@ def validar_nombre(nombre) -> str | None:
     if any(c in CARACTERES_PROHIBIDOS for c in nombre): return f"No puede contener estos caracteres: {CARACTERES_PROHIBIDOS}"
     
     return None # si el nombre es válido, devuelve None
+
+
+# función para normalizar la calidad del archivo resultante (solo dejar el número)
+def normalizar_calidad(texto): return texto.lower().replace("kbps", "").replace("p", "").strip()
+
+
+# función para validar la calidad del archivo resultante
+def validar_calidad(calidad, formato):
+    opciones = CALIDADES_MP4 if formato == "mp4" else CALIDADES_MP3  # se escoge una lista de calidades según el formato
+    
+    # si la calidad no es un número o no está en la lista de cualidades válidas
+    if not calidad.isdigit() or int(calidad) not in opciones:
+        
+        unidad = "p" if formato == "mp4" else " kbps"       # se define la unidad según el formato
+        
+        lista = ", ".join(f"{c}{unidad}" for c in opciones) # se crea una lista de calidades válidas con la unidad correspondiente
+        
+        return f"Calidad no válida. Opciones: {lista}."     # se devuelve un mensaje de error con la lista de calidades válidas
+    
+    return None # si la calidad es válida, devuelve None

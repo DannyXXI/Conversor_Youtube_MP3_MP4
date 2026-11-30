@@ -1,5 +1,5 @@
 import os    # libreria para trabajar con rutas y archivos
-from functions.validaciones import validar_url, validar_formato, validar_carpeta, validar_nombre  # se importan las funciones de validación
+from functions.validaciones import validar_url, validar_formato, validar_carpeta, validar_nombre, normalizar_calidad, validar_calidad  # se importan las funciones de validación
 
 
 # funcion para pedir un dato al usuario y validarlo
@@ -22,15 +22,28 @@ def limpiar_ruta(ruta) -> str:
     return os.path.expanduser(ruta.strip("\"'")) # devuelve la ruta sin comillas y si tiene ~ hace que sea leible (MacOs y Linux)
 
 
+# función para mostrar las calidades disponibles según el formato escogido
+def mostrar_calidades(formato):
+    print("\nCalidades disponibles:")
+    if formato == "mp4":
+        print("  360p | 480p | 720p (HD) | 1080p (Full HD) | 1440p (2K) | 2160p (4K)")
+    else:
+        print("  96 | 128 | 192 | 256 | 320 (kbps)")
+
+
 # función para pedir y validarlos datos necesarios al usuario por consola
 def pedir_datos() -> tuple:
     
     url = pedir("Introduce la URL de YouTube: ", validar_url) # se pide la URL y se valida
     
-    formato = pedir("Indica el formato (mp3/mp4): ", validar_formato, limpiar=str.lower) # se pide el formato y se valida
+    formato = pedir("\nIndica el formato (mp3/mp4): ", validar_formato, limpiar=str.lower) # se pide el formato y se valida
     
-    carpeta = pedir("Introduce la ruta de destino: ", validar_carpeta, limpiar=limpiar_ruta) # se pide la ruta y se valida
+    mostrar_calidades(formato) # se muestran las calidades disponibles según el formato escogido
     
-    nombre = pedir("Introduce el nombre del archivo resultante (sin extensión): ", validar_nombre) # se pide el nombre y se valida
+    calidad = pedir("Indica la calidad: ", lambda valor: validar_calidad(valor, formato), limpiar=normalizar_calidad) # se pide la calidad y se valida
     
-    return url, formato, carpeta, nombre # se devuelve los datos introducidos por el usuario
+    carpeta = pedir("\nIntroduce la ruta de destino: ", validar_carpeta, limpiar=limpiar_ruta) # se pide la ruta y se valida
+    
+    nombre = pedir("\nIntroduce el nombre del archivo resultante (sin extensión): ", validar_nombre) # se pide el nombre y se valida
+    
+    return url, formato, calidad,carpeta, nombre # se devuelve los datos introducidos por el usuario

@@ -22,7 +22,7 @@ ERRORES_CONOCIDOS = [
     (("ffmpeg",),
      "Ha fallado la conversión (problema con ffmpeg)."),
     (("requested format is not available",),
-     "No hay ningún formato descargable. Suele ocurrir con directos en curso o estrenos que aún no han terminado."),
+     "No hay ningún formato descargable con esa calidad. Si es un directo en curso o estreno, espera a que finalice."),
 ]
 
 
