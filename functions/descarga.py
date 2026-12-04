@@ -5,7 +5,7 @@ from functions.errores import traducir_error  # función para traducir los error
 
 
 # función para descargar un video de YouTube en formato MP4
-def descargar_mp4(url, carpeta, nombre, calidad) -> bool:
+def descargar_mp4(url, carpeta, nombre, calidad, sobrescribir = False) -> bool:
     nombre_seguro = nombre.replace("%", "%%") # se reemplaza el simbolo % por %% para evitar que yt-dlp lo malinterprete
     
     # se definen las opciones para descargar el video
@@ -17,12 +17,14 @@ def descargar_mp4(url, carpeta, nombre, calidad) -> bool:
         "ffmpeg_location": imageio_ffmpeg.get_ffmpeg_exe(),           # ruta del ejecutable del ffmpeg (para unir video y audio)
         "noplaylist": True,  # indica que no se descargue la playlist completa (solo el vídeo)
     }
+    
+    if sobrescribir: opciones["overwrites"] = True # si se quiere sobrescribir el archivo resultante, se añade dicha opción
 
     return descargar(opciones, url) # se descarga el video con las opciones definidas
 
 
 # función para descargar un video de YouTube en formato MP3
-def descargar_mp3(url, carpeta, nombre, calidad) -> bool:
+def descargar_mp3(url, carpeta, nombre, calidad, sobrescribir = False) -> bool:
     nombre_seguro = nombre.replace("%", "%%") # se reemplaza el simbolo % por %% para evitar que yt-dlp lo malinterprete
     
     # se definen las opciones para descargar el video
@@ -39,8 +41,9 @@ def descargar_mp3(url, carpeta, nombre, calidad) -> bool:
                 "preferredquality": str(calidad),   # indica la calidad del audio (en kbps)
             }
         ],
-        
     }
+    
+    if sobrescribir: opciones["overwrites"] = True # si se quiere sobrescribir el archivo resultante, se añade dicha opción
 
     return descargar(opciones, url) # se descarga el video con las opciones definidas
 

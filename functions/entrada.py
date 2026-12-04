@@ -47,3 +47,23 @@ def pedir_datos() -> tuple:
     nombre = pedir("\nIntroduce el nombre del archivo resultante (sin extensión): ", validar_nombre) # se pide el nombre y se valida
     
     return url, formato, calidad,carpeta, nombre # se devuelve los datos introducidos por el usuario
+
+
+# función para preguntar al usuario si ya existe un archivo con el mismo nombre con el que se descargará
+def preguntar_sobrescribir(carpeta, nombre, formato) -> tuple | None:
+    # mientras halla un archivo con el mismo nombre, se pregunta al usuario que quiere hacer
+    while os.path.exists(os.path.join(carpeta, f"{nombre}.{formato}")):
+        print(f"\nYa existe un archivo llamado {nombre}.{formato} en esa carpeta.") # mensaje informativo al usuario
+        
+        opcion = input("¿Qué quieres hacer? [S]obrescribir, [N]uevo nombre, [C]ancelar: ").strip().lower() # se pide la opción al usuario
+        
+        if opcion == "s": 
+            return nombre, True # se devuelve el nombre del archivo y True si se quiere sobrescribir    
+        elif opcion == "n": 
+            nombre = pedir("\nIntroduce el nuevo nombre del archivo resultante: ", validar_nombre) # se pide un nuevo nombre al usuario si se quiere cambiarlo
+        elif opcion == "c":
+            return None # se devuelve None si el usuario cancela la descarga
+        else:
+            print("  Error: solo se admiten los valores S, N o C.") # mensaje de error si se introduce un valor no válido
+
+    return nombre, False # se devuelve el nombre del archivo y False si no se quiere sobrescribir
