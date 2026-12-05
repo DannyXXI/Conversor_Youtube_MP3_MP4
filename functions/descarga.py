@@ -3,9 +3,51 @@ import imageio_ffmpeg  # librería para trabajar con ffmpeg sin tener que instal
 import yt_dlp          # librería para descargar videos de YouTube
 from functions.errores import traducir_error  # función para traducir los errores de yt-dlp a mensajes para el usuario
 
+DEPURAR = False # variable para mostrar la salida de depuración de yt-dlp (True = mostrar, False = no mostrar)
+
+
+# acciones de postprocesamiento de yt-dlp y su traducción a un mensaje para el usuario
+ACCIONES_POSTPROCESO = {
+    "Merger": "Uniendo vídeo y audio",
+    "ExtractAudio": "Convirtiendo a MP3",
+    "FFmpegExtractAudio": "Convirtiendo a MP3",
+}
+
+
+# clase para silenciar los mensajes de depuración de yt-dlp
+class LoggerSilencioso:
+    def debug(self, msg): pass
+    def info(self, msg): pass
+    def warning(self, msg): pass
+    def error(self, msg): pass
+
+
+# función que muestra el porcentaje de descarga en una sola línea
+def mostrar_progreso(datos):
+    tipo = "audio" if datos["info_dict"].get("vcodec") == "none" else "vídeo" # se indica el tipo de descarga
+    
+    # si se esta descargando el archivo resultante
+    if datos["status"] == "downloading":
+        total = datos.get("total_bytes") or datos.get("total_bytes_estimate") # se obtiene el tamaño total del archivo
+        
+        if total:
+            porcentaje = datos["downloaded_bytes"] / total * 100 # se calcula el porcentaje de descarga
+            
+            print(f"\r  Descargando {tipo}: {porcentaje:5.1f}%", end="", flush=True) # se reescribe la misma línea del mensaje
+            
+    # se reescribe la misma linea del mensaje indicando que se ha completado la descarga        
+    elif datos["status"] == "finished": print(f"\r  Descargando {tipo}: 100.0%") 
+
+
+# función que avisa cuando empieza el postprocesamiento
+def mostrar_postproceso(datos):
+    accion = ACCIONES_POSTPROCESO.get(datos["postprocessor"])            # se obtiene la acción de postprocesamiento
+    
+    if accion and datos["status"] == "started": print(f"  {accion}...")  # se muestra su respectivo mensaje si ya ha empezado el postprocesamiento
+    
 
 # función para descargar un video de YouTube en formato MP4
-def descargar_mp4(url, carpeta, nombre, calidad, sobrescribir = False) -> bool:
+def descargar_mp4(url, carpeta, nombre, calidad, sobrescribir = False) -> dict | None:
     nombre_seguro = nombre.replace("%", "%%") # se reemplaza el simbolo % por %% para evitar que yt-dlp lo malinterprete
     
     # se definen las opciones para descargar el video
@@ -24,7 +66,7 @@ def descargar_mp4(url, carpeta, nombre, calidad, sobrescribir = False) -> bool:
 
 
 # función para descargar un video de YouTube en formato MP3
-def descargar_mp3(url, carpeta, nombre, calidad, sobrescribir = False) -> bool:
+def descargar_mp3(url, carpeta, nombre, calidad, sobrescribir = False) -> dict | None:
     nombre_seguro = nombre.replace("%", "%%") # se reemplaza el simbolo % por %% para evitar que yt-dlp lo malinterprete
     
     # se definen las opciones para descargar el video
@@ -49,11 +91,23 @@ def descargar_mp3(url, carpeta, nombre, calidad, sobrescribir = False) -> bool:
 
 
 # función para descargar un video de Youtube con las opciones definidas
-def descargar(opciones, url) -> bool:
+def descargar(opciones, url) -> dict | None:
+    
+    # si no se quiere depurar
+    if not DEPURAR:
+        opciones = {
+            **opciones,
+            "quiet": True,                                # se silencia la salida de yt-dlp
+            "no_warnings": True,                          # se silencia los avisos de yt-dlp
+            "noprogress": True,                           # se silencia la barra de progreso de yt-dlp (se mostrará la propia)
+            "logger": LoggerSilencioso(),                 # se silencia la salida de depuración de yt-dlp
+            "progress_hooks": [mostrar_progreso],         # se muestra el porcentaje de descarga en una sola línea
+            "postprocessor_hooks": [mostrar_postproceso], # se avisa cuando empieza el postprocesamiento (conversión a MP3 o unión de vídeo y audio)
+        }
+    
+    
     try:
-        with yt_dlp.YoutubeDL(opciones) as ydl: ydl.download([url]) # se descarga el video con las opciones definidas
-            
-        return True # si todo ha salido bien, se devuelve True
+        with yt_dlp.YoutubeDL(opciones) as ydl: return ydl.extract_info(url, download=True) # se obtiene la información del archivo descargado
         
     except yt_dlp.utils.DownloadError as error:
         
@@ -67,4 +121,4 @@ def descargar(opciones, url) -> bool:
         
         print("\nDescarga cancelada.") # mensaje de error si el usuario cancela la descarga con Ctrl+C
 
-    return False # si ha habido un error, se devuelve False
+    return None # si ha habido un error, se devuelve None

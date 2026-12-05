@@ -1,5 +1,7 @@
 from functions.entrada import pedir_datos, preguntar_sobrescribir  # se obtiene las funciones para pedir los datos al usuario y para preguntar si hay que sobreescribir el archivo resultante
 from functions.descarga import descargar_mp3, descargar_mp4  # se obtiene las funciones para descargar el video de Youtube en MP4 y MP3
+from functions.resumen import mostrar_resumen                # se obtiene la función para mostrar el resumen del archivo descargado
+
 
 # función principal del programa
 def main():
@@ -14,15 +16,15 @@ def main():
     
     nombre, sobrescribir = resultado # se obtiene el nombre del archivo resultante y si se quiere sobrescribirlo
     
+    print()
+    
     # comprobamos el formato elegido por el usuario
     if formato == "mp4":
-        print("\nDescargando...\n") # se muestra un mensaje indicando que se está descargando el vídeo
-        
-        # se descarga el video en formato MP4 y se le indica al usuario si la descarga fue existosa
-        if descargar_mp4(url, carpeta, nombre, calidad, sobrescribir): print(f"\nListo: {carpeta}\\{nombre}.mp4")
-    
+        # se descarga el video en formato MP4 y se obtiene la información del archivo descargado
+        archivo_resultante = descargar_mp4(url, carpeta, nombre, calidad, sobrescribir)
     else:
-        print("\nDescargando...\n") # se muestra un mensaje indicando que se está descargando el vídeo
-                
-        # se descarga el video en formato MP3 y se le indica al usuario si la descarga fue existosa
-        if descargar_mp3(url, carpeta, nombre, calidad, sobrescribir): print(f"\nListo: {carpeta}\\{nombre}.mp3")
+        # se descarga el video en formato MP3 y se obtiene la información del archivo descargado
+        archivo_resultante = descargar_mp3(url, carpeta, nombre, calidad, sobrescribir)
+        
+    # si se completo la descarga, se muestra un resumen del archivo descargado
+    if archivo_resultante: mostrar_resumen(archivo_resultante, carpeta, nombre, formato, calidad)
