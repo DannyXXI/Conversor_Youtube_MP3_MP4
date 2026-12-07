@@ -1,5 +1,5 @@
 import os    # libreria para trabajar con rutas y archivos
-from functions.validaciones import validar_url, validar_formato, validar_carpeta, validar_nombre, normalizar_calidad, validar_calidad  # se importan las funciones de validación
+from functions.validaciones import validar_url, validar_video_disponible, validar_formato, validar_carpeta, validar_nombre, normalizar_calidad, validar_calidad  # se importan las funciones de validación
 
 
 # funcion para pedir un dato al usuario y validarlo
@@ -29,12 +29,17 @@ def mostrar_calidades(formato):
         print("  360p | 480p | 720p (HD) | 1080p (Full HD) | 1440p (2K) | 2160p (4K)")
     else:
         print("  96 | 128 | 192 | 256 | 320 (kbps)")
+     
+        
+# función para comprobar la validez de una URL
+def comprobar_url(url)-> str | None:
+    return validar_url(url) or validar_video_disponible(url)  # se valida es una URL válida y si el vídeo se puede descargar
 
 
 # función para pedir y validarlos datos necesarios al usuario por consola
 def pedir_datos() -> tuple:
     
-    url = pedir("Introduce la URL de YouTube: ", validar_url) # se pide la URL y se valida
+    url = pedir("Introduce la URL de YouTube: ", comprobar_url) # se pide la URL y se valida
     
     formato = pedir("\nIndica el formato (mp3/mp4): ", validar_formato, limpiar=str.lower) # se pide el formato y se valida
     

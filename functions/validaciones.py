@@ -1,5 +1,8 @@
 import os                           # libreria para trabajar con rutas y archivos
 from urllib.parse import urlparse   # libreria para analizar URLs
+import yt_dlp                                      # librería para descargar videos de YouTube
+from functions.descarga import LoggerSilencioso    # logger para silenciar los mensajes de yt-dlp
+from functions.errores import traducir_error       # función para traducir los errores de yt-dlp a mensajes para el usuario
 
 
 DOMINIOS_YOUTUBE = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be",} # dominios válidos
@@ -8,6 +11,21 @@ MAX_NOMBRE = 20                        # longitud máxima del nombre del archivo
 CARACTERES_PROHIBIDOS = '\\/:*?"<>|'   # caracteres prohibidos en los nombres de archivo
 CALIDADES_MP4 = (360, 480, 720, 1080, 1440, 2160)  # calidades de vídeo válidas
 CALIDADES_MP3 = (96, 128, 192, 256, 320)           # calidades de audio válidas
+
+# estados de los directos en Youtube y su respectivo mensaje de error al usuario
+ESTADOS_DIRECTO = {
+    "is_live": "Este vídeo es un directo en curso. Espera a que termine o introduce otra URL.",
+    "is_upcoming": "Este vídeo es un directo o estreno programado que aún no ha empezado. Introduce otra URL.",
+    "post_live": "Este directo acaba de terminar y YouTube aún lo está procesando. Prueba más tarde o introduce otra URL.",
+}
+
+# estados de disponibilidad de los vídeos en Youtube y su respectivo mensaje de error al usuario
+ESTADOS_NO_DISPONIBLE = {
+    "private": "Este vídeo es privado y no se puede descargar. Introduce otra URL.",
+    "subscriber_only": "Este vídeo es solo para miembros del canal. Introduce otra URL.",
+    "premium_only": "Este vídeo es solo para suscriptores de YouTube Premium. Introduce otra URL.",
+    "needs_auth": "Este vídeo requiere iniciar sesión para verlo. Introduce otra URL.",
+}
 
 
 # función para validar la URL de YouTube
@@ -20,6 +38,29 @@ def validar_url(url) -> str | None:
     if partes.scheme not in ("http", "https") or partes.hostname not in DOMINIOS_YOUTUBE: return "Debe ser una URL de YouTube."
 
     return None # si la URL es válida, devuelve None
+
+
+# función para comprobar si el video se puede descargar (no es directo y esta disponible)
+def validar_video_disponible(url) -> str | None:
+    print("\n  Comprobando el vídeo...\n") # mensaje de aviso al usuario
+    
+    opciones = {
+        "quiet": True,                 # se silencian los mensajes de yt-dlp
+        "no_warnings": True,           # se silencian los warnings de yt-dlp
+        "noplaylist": True,            # solo se consulta el video indicado, no la playlist
+        "skip_download": True,         # solo se consulta la información, no se descarga nada
+        "logger": LoggerSilencioso(),  # se silencian los mensajes de yt-dlp
+    }
+    
+    try:
+        # se obtiene la información del video sin descargarlo
+        with yt_dlp.YoutubeDL(opciones) as ydl: info = ydl.extract_info(url, download=False) 
+            
+    except yt_dlp.utils.DownloadError as error:
+        return traducir_error(error)    # se muestra un mensaje de error traducido al usuario
+    
+    # se devuelve un mensaje si el video no se puede descargar (None si se puede descargar)
+    return ESTADOS_DIRECTO.get(info.get("live_status")) or ESTADOS_NO_DISPONIBLE.get(info.get("availability"))
 
 
 # función para validar el formato escogido para el archivo resultante

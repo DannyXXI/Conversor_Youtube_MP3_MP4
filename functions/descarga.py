@@ -45,6 +45,23 @@ def mostrar_postproceso(datos):
     
     if accion and datos["status"] == "started": print(f"  {accion}...")  # se muestra su respectivo mensaje si ya ha empezado el postprocesamiento
     
+    
+# función que crea un único aviso de postprocesamiento (recuerda las acciones mostradas para no repetirlas)
+def crear_aviso_postproceso():
+    avisos_mostrados = set()  # conjunto de avisos de postprocesamiento ya mostrados
+    
+    # función que avisa cuando empieza el postprocesamiento
+    def mostrar_postproceso(datos):
+        accion = ACCIONES_POSTPROCESO.get(datos["postprocessor"])    # se obtiene la acción de postprocesamiento
+    
+        # si la acción de postprocesamiento ha empezado y no se ha mostrado antes
+        if accion and datos["status"] == "started" and accion not in avisos_mostrados:
+            avisos_mostrados.add(accion) # se añade la acción al conjunto de avisos mostrados
+            
+            print(f"  {accion}...")      # se muestra su respectivo mensaje 
+    
+    return mostrar_postproceso  # se devuelve la función que muestra el aviso de postprocesamiento
+
 
 # función para descargar un video de YouTube en formato MP4
 def descargar_mp4(url, carpeta, nombre, calidad, sobrescribir = False) -> dict | None:
@@ -102,7 +119,7 @@ def descargar(opciones, url) -> dict | None:
             "noprogress": True,                           # se silencia la barra de progreso de yt-dlp (se mostrará la propia)
             "logger": LoggerSilencioso(),                 # se silencia la salida de depuración de yt-dlp
             "progress_hooks": [mostrar_progreso],         # se muestra el porcentaje de descarga en una sola línea
-            "postprocessor_hooks": [mostrar_postproceso], # se avisa cuando empieza el postprocesamiento (conversión a MP3 o unión de vídeo y audio)
+            "postprocessor_hooks": [crear_aviso_postproceso()], # se avisa cuando empieza el postprocesamiento (conversión a MP3 o unión de vídeo y audio)
         }
     
     
