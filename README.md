@@ -7,10 +7,14 @@ Aplicación de consola en **Python** para descargar vídeos de YouTube y convert
 Este proyecto permite:
 
 - 🔗 Indicar la URL de un vídeo de YouTube.
+- 🔍 Comprobar el vídeo antes de descargarlo: se rechazan los directos, los vídeos privados, eliminados o solo para miembros, y se vuelve a pedir la URL.
 - 🎞️ Elegir el formato de salida: MP3 (audio) o MP4 (vídeo).
-- 📂 Escoger la carpeta de destino y el nombre del archivo resultante.
+- 🎚️ Escoger la calidad: resolución exacta en MP4 y tasa de bits en MP3.
+- 📂 Indicar la carpeta de destino y el nombre del archivo resultante.
 - ✅ Validar cada dato introducido y volver a pedirlo si no es correcto.
-- 💬 Mostrar mensajes de error claros en español (vídeo privado, sin conexión, directo en curso...).
+- ♻️ Preguntar qué hacer si ya existe un archivo con ese nombre (sobrescribir, cambiar el nombre o cancelar).
+- 📊 Mostrar el progreso de la descarga y un resumen final del archivo.
+- 💬 Mostrar mensajes de error claros en español.
 
 Este proyecto está pensado como una herramienta de aprendizaje sobre el uso de librerías externas, validación de datos y gestión de errores en Python.
 
@@ -44,6 +48,7 @@ El objetivo principal de este proyecto es aprender a:
 Antes de ejecutar el proyecto necesitas:
 
 - Python **3.10 o superior**.
+- Conexión a Internet.
 - Las dependencias del proyecto, que se instalarán dentro del entorno virtual.
 
 No necesitas instalar **ffmpeg** ni **Deno** en el sistema ya que ambos se instalan dentro del entorno virtual.
@@ -79,13 +84,29 @@ El programa te pedirá, en este orden:
 
 ```
 Introduce la URL de YouTube: https://youtu.be/xxxxxxxxxxx
-Indica el formato (mp3/mp4): mp3
+
+  Comprobando el vídeo...
+
+Indica el formato (mp3/mp4): mp4
+
+Calidades disponibles:
+  360p | 480p | 720p (HD) | 1080p (Full HD) | 1440p (2K) | 2160p (4K)
+Indica la calidad: 1080
+
 Introduce la ruta de destino: C:\Descargas
+
 Introduce el nombre del archivo resultante (sin extensión): cancion01
 
-Descargando...
+  Descargando vídeo: 100.0%
+  Descargando audio: 100.0%
+  Uniendo vídeo y audio...
 
-Listo: C:\Descargas\cancion01.mp3
+Descarga completada
+  Título:   Nombre del vídeo
+  Duración: 3:29
+  Calidad:  1080p
+  Tamaño:   84.1 MiB
+  Archivo:  C:\Descargas\cancion01.mp4
 ```
 ## ✅ Validaciones
 
@@ -93,10 +114,20 @@ Si algún dato no cumple los requisitos, se muestra un mensaje de error y se vue
 
 | Dato | Requisito |
 |------|-----------|
-| **URL** | Debe ser de YouTube (`youtube.com`, `youtu.be`, `music.youtube.com`, etc). |
+| **URL** | Debe ser de YouTube (`youtube.com`, `youtu.be`, `music.youtube.com`...) y el vídeo debe poder descargarse: no puede ser privado, eliminado, solo para miembros ni un directo en curso o estreno programado. |
 | **Formato** | Exactamente `mp3` o `mp4`. |
+| **Calidad** | MP4: `360`, `480`, `720`, `1080`, `1440` o `2160` (p). MP3: `96`, `128`, `192`, `256` o `320` (kbps). |
 | **Carpeta** | Debe existir y tener permisos de escritura. |
-| **Nombre** | Sin extensión, sin puntos ni espacios, sin caracteres especiales (`\ / : * ? " < > \|`) y con un máximo de 12 caracteres. |
+| **Nombre** | Sin extensión, sin puntos ni espacios, sin caracteres especiales (`\ / : * ? " < > \|`) y con un máximo de 20 caracteres. |
+
+## ♻️ Si el archivo ya existe
+
+Si en la carpeta de destino ya hay un archivo con ese nombre y formato, el programa pregunta qué hacer:
+
+- **S**: sobrescribirlo.
+- **N**: escribir un nombre nuevo.
+- **C**: cancelar la operación.
+
 
 ## 📁 Estructura del proyecto
 
@@ -108,6 +139,7 @@ Si algún dato no cumple los requisitos, se muestra un mensaje de error y se vue
 │   ├── entrada.py           # petición de datos por consola
 │   ├── errores.py           # mensajes de error personalizados
 │   ├── principal.py         # flujo principal del programa
+│   ├── resumen.py           # resumen final de la descarga
 │   └── validaciones.py      # reglas de validación de los datos
 ├── main.py                  # punto de entrada de la aplicación
 ├── requirements.txt         # dependencias del proyecto
@@ -119,8 +151,8 @@ Si algún dato no cumple los requisitos, se muestra un mensaje de error y se vue
 
 ## 🚀 Próximas mejoras
 
-- Avisar si ya existe un archivo con el mismo nombre antes de sobrescribirlo.
-- Detectar los directos en curso antes de intentar descargarlos.
+- Volver a pedir la calidad, mostrando solo las disponibles, si el vídeo no tiene la elegida.
+- Metadatos (título, artista y carátula) en los archivos MP3.
 - Interfaz gráfica.
 
 ## 📄 Licencia
