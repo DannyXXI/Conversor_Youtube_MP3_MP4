@@ -44,3 +44,7 @@ def test_error_desconocido_incluye_el_detalle():
     assert "Detalle técnico" in mensaje                    # indica que es el mensaje genérico
     assert "algo muy raro e inesperado" in mensaje         # incluye el texto original del error
     assert "ERROR:" not in mensaje                         # sin el prefijo "ERROR: " de yt-dlp
+
+
+# se valida que el mensaje de error indique como actualizar la versión de yt-dlp
+def test_error_desconocido_sugiere_actualizar(): assert "pip install -U" in traducir_error("ERROR: algo muy raro e inesperado")

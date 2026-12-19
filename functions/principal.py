@@ -1,10 +1,12 @@
 from functions.entrada import pedir_datos, preguntar_sobrescribir  # se obtiene las funciones para pedir los datos al usuario y para preguntar si hay que sobreescribir el archivo resultante
-from functions.descarga import descargar_mp3, descargar_mp4  # se obtiene las funciones para descargar el video de Youtube en MP4 y MP3
-from functions.resumen import mostrar_resumen                # se obtiene la función para mostrar el resumen del archivo descargado
-
+from functions.descarga import descargar_mp3, descargar_mp4   # se obtiene las funciones para descargar el video de Youtube en MP4 y MP3
+from functions.resumen import mostrar_resumen                 # se obtiene la función para mostrar el resumen del archivo descargado
+from functions.actualizacion import avisar_si_desactualizado  # se obtiene la función para avisar al usuario si la versión de yt-dlp es antigua
 
 # función principal del programa
 def main():
+    avisar_si_desactualizado() # se avisa al usuario si la versión de yt-dlp es antigua
+    
     url, formato, calidad, carpeta, nombre = pedir_datos() # obtenemos los datos necesarios del usuario
     
     resultado = preguntar_sobrescribir(carpeta, nombre, formato) # se comprueba si ya existe un archivo con ese mismo nombre y si se quiere sobrescribir

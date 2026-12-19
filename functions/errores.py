@@ -1,3 +1,5 @@
+from functions.actualizacion import COMANDO_ACTUALIZAR  # se importa el comando de actualización de la version de yt-dlp
+
 # lista de errores conocidos con sus respectivos mensajes de error para el usuario
 ERRORES_CONOCIDOS = [
     (("private video",),
@@ -38,4 +40,9 @@ def traducir_error(error) -> str:
     # si el error no coincide con los errores conocidos, se devuelve un mensaje con el detalle técnico del error
     detalle = str(error).replace("ERROR: ", "").strip()
     
-    return f"Error inesperado al descargar.\nDetalle técnico: {detalle}" # se devuelve el mensaje con el detalle técnico del error
+    # se devuelve el mensaje con el detalle técnico del error
+    return (
+        f"Error inesperado al descargar.\nDetalle técnico: {detalle}\n"
+        "Si el problema continúa, puede que yt-dlp esté desactualizado. Actualízalo con:\n"
+        f"  {COMANDO_ACTUALIZAR}"
+    ) 
