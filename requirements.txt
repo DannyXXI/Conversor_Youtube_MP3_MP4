@@ -3,3 +3,6 @@ yt-dlp[default,deno]
 
 # librería para convertir vídeos a MP4 y audio a MP3 (sin instalar ffmpeg en el sistema)
 imageio-ffmpeg
+
+# libreria para ejecutar las pruebas automáticas unitarias (solo para desarrollo)
+pytest

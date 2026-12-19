@@ -1,7 +1,13 @@
+# entorno virtual
 .venv/
+
+# archivos temporales de Python y de pytest
 __pycache__/
 *.pyc
+.pytest_cache/
+
+# variables de entorno
 .env
-descargas/
-*.mp3
-*.mp4
+
+# archivos generados por la extensión de GitHub Copilot modernization
+.github/modernize/
